@@ -5,6 +5,7 @@ import { Entry } from "@/types";
 import Link from "next/link";
 import { Suspense } from "react";
 import SignOutButton from "@/components/SignOutButton";
+import { STATUS_LABEL } from "@/constants";
 
 export default async function Home() {
   return (
@@ -46,6 +47,8 @@ async function MyList() {
             <th>Title</th>
             <th>Year</th>
             <th>Type</th>
+            <th>Status</th>
+            <th>Rating</th>
           </tr>
         </thead>
         <tbody>
@@ -76,6 +79,8 @@ async function MyList() {
                 </td>
                 <td>{year}</td>
                 <td>{m.media_type === "tv" ? "TV" : "Movie"}</td>
+                <td>{STATUS_LABEL[m.status]}</td>
+                <td>{m.rating}</td>
                 <td>
                   <Link href={`/mylist/edit/${m.media_type}/${m.tmdb_id}`}>
                     Edit
