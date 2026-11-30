@@ -1,13 +1,11 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { redirect } from "next/navigation";
 import { useState } from "react";
 import { Entry, Status, Rating } from "@/types";
 import { STATUS_LABEL, RATING } from "@/constants";
 
 export default function EditEntry({ entry }: { entry: Entry }) {
-  const router = useRouter();
-
   const [status, setStatus] = useState<Status>(entry.status);
   const [rating, setRating] = useState<Rating | null>(entry.rating);
   const [episodes, setEpisodes] = useState<number | null>(entry.episodes_watched);
@@ -37,8 +35,7 @@ export default function EditEntry({ entry }: { entry: Entry }) {
       return;
     }
 
-    router.push("/mylist");
-    router.refresh();
+    redirect("/");
   }
 
   return (

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import SignOutButton from "@/components/SignOutButton";
 import { STATUS_LABEL } from "@/constants";
+import { connection } from "next/server";
 
 export default async function Home() {
   return (
@@ -16,6 +17,8 @@ export default async function Home() {
 }
 
 async function MyList() {
+  await connection();
+
   const supabase = await createClient();
   const {
     data: { user },
@@ -71,7 +74,7 @@ async function MyList() {
                 </td>
                 <td>
                   <Link
-                    href={`${m.media_type}/${m.tmdb_id}`}
+                    href={`/${m.media_type}/${m.tmdb_id}`}
                     className="font-medium"
                   >
                     {title}
@@ -82,7 +85,7 @@ async function MyList() {
                 <td>{STATUS_LABEL[m.status]}</td>
                 <td>{m.rating}</td>
                 <td>
-                  <Link href={`/mylist/edit/${m.media_type}/${m.tmdb_id}`}>
+                  <Link href={`/edit/${m.media_type}/${m.tmdb_id}`}>
                     Edit
                   </Link>
                 </td>

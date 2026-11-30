@@ -2,6 +2,8 @@ import { createClient } from "@/app/lib/supabase-server";
 import { notFound, redirect } from "next/navigation";
 import EditEntry from "./EditEntry";
 import { Suspense } from "react";
+import { connection } from "next/server";
+import Link from "next/link";
 
 export default function EditPage({
   params,
@@ -21,6 +23,7 @@ async function EditDetails({
   params: Promise<{ id: string; media_type: string }>;
 }) {
   const { id, media_type } = await params;
+  await connection();
   const supabase = await createClient();
 
   const {
@@ -38,5 +41,11 @@ async function EditDetails({
 
   if (!entry) notFound();
 
-  return <EditEntry entry={entry} />;
+  return (
+    <div>
+      <Link href="/">Back</Link>
+      <EditEntry entry={entry} />
+    </div>
+  
+);
 }
