@@ -1,48 +1,11 @@
-"use client";
-import { supabase } from "@/app/lib/supabase";
-import { Button } from "@/components/ui/button";
-import Link from "next/link";
-import { redirect } from "next/navigation";
-import { useState } from "react";
+import { SignupForm } from "@/components/SignupForm";
 
-export default function LoginPage() {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    const { error } = await supabase.auth.signUp({ email, password });
-    if (error) {
-      console.log(error);
-      return;
-    }
-
-    setEmail("");
-    setPassword("");
-    redirect("/login");
-  }
-
+export default function SignupPage() {
   return (
-    <main>
-      <h1>Sign up</h1>
-      <form onSubmit={handleSubmit}>
-        <input
-          type="email"
-          placeholder="Email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-        />
-        <input
-          type="password"
-          placeholder="Password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-        />
-        <Button type="submit">Sign up</Button>
-      </form>
-      <Link href={"/login"}>Log in</Link>
-    </main>
+    <div className="flex min-h-svh flex-col items-center justify-center gap-6 bg-background p-6 md:p10">
+      <div className="w-full max-w-sm">
+        <SignupForm />
+      </div>
+    </div>
   );
 }
