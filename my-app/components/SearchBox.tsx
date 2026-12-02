@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { ReactNode, useEffect, useState } from "react";
 import Link from "next/link";
 import PosterGrid from "./PosterGrid";
 import PosterImage from "./PosterImage";
 import { SearchResult } from "@/types";
 
-export default function SearchBox() {
+export default function SearchBox({ children }: { children?: ReactNode }) {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SearchResult[]>([]);
   const [loading, setLoading] = useState(false);
@@ -37,6 +37,8 @@ export default function SearchBox() {
     return () => clearTimeout(timer);
   }, [query]);
 
+  const searching = query.trim().length > 0;
+
   return (
     <div className="px-6">
       <div className="mx-auto mt-8 max-w-[500px]">
@@ -49,38 +51,44 @@ export default function SearchBox() {
         />
       </div>
 
-      {loading && <p>Searching...</p>}
+      {searching ? (
+        <>
+          {loading && <p>Searching...</p>}
 
-      <PosterGrid>
-        {results.map((m) => {
-          const title = m.title ?? m.name ?? "Untitled";
-          const date = m.release_date ?? m.first_air_date;
+          <PosterGrid>
+            {results.map((m) => {
+              const title = m.title ?? m.name ?? "Untitled";
+              const date = m.release_date ?? m.first_air_date;
 
-          return (
-            <Link
-              key={`${m.media_type}-${m.id}`}
-              href={`/${m.media_type}/${m.id}`}
-              className="text-inherit no-underline"
-            >
-              <div>
-                <PosterImage
-                  path={m.poster_path}
-                  alt={title}
-                  fallbackText="No poster"
-                />
+              return (
+                <Link
+                  key={`${m.media_type}-${m.id}`}
+                  href={`/${m.media_type}/${m.id}`}
+                  className="text-inherit no-underline"
+                >
+                  <div>
+                    <PosterImage
+                      path={m.poster_path}
+                      alt={title}
+                      fallbackText="No poster"
+                    />
 
-                <div className="mt-1.5">
-                  <strong className="text-sm">{title}</strong>
-                  <div className="text-xs opacity-70">
-                    {date?.slice(0, 4)} ·{" "}
-                    {m.media_type === "tv" ? "TV" : "Movie"}
+                    <div className="mt-1.5">
+                      <strong className="text-sm">{title}</strong>
+                      <div className="text-xs opacity-70">
+                        {date?.slice(0, 4)} ·{" "}
+                        {m.media_type === "tv" ? "TV" : "Movie"}
+                      </div>
+                    </div>
                   </div>
-                </div>
-              </div>
-            </Link>
-          );
-        })}
-      </PosterGrid>
+                </Link>
+              );
+            })}
+          </PosterGrid>
+        </>
+      ) : (
+        children
+      )}
     </div>
   );
 }

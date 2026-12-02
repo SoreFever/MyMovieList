@@ -7,12 +7,18 @@ import { Suspense } from "react";
 import SignOutButton from "@/components/SignOutButton";
 import { STATUS_LABEL } from "@/constants";
 import { connection } from "next/server";
+import SearchBox from "@/components/SearchBox";
 
 export default async function Home() {
   return (
-    <Suspense fallback={<p className="mt-6">Loading...</p>}>
-      <MyList />
-    </Suspense>
+    <div>
+      <SignOutButton />
+      <SearchBox>
+        <Suspense fallback={<p className="mt-6">Loading...</p>}>
+          <MyList />
+        </Suspense>
+      </SearchBox>
+    </div>
   );
 }
 
@@ -39,10 +45,6 @@ async function MyList() {
   const list = (data ?? []) as Entry[];
   return (
     <div>
-      <div>
-        <SignOutButton />
-        <Link href="/search">Search</Link>
-      </div>
       <table className="w-full">
         <thead>
           <tr className="text-left text-sm opacity-70">
@@ -85,9 +87,7 @@ async function MyList() {
                 <td>{STATUS_LABEL[m.status]}</td>
                 <td>{m.rating}</td>
                 <td>
-                  <Link href={`/edit/${m.media_type}/${m.tmdb_id}`}>
-                    Edit
-                  </Link>
+                  <Link href={`/edit/${m.media_type}/${m.tmdb_id}`}>Edit</Link>
                 </td>
               </tr>
             );
