@@ -8,11 +8,13 @@ import SignOutButton from "@/components/SignOutButton";
 import { STATUS_LABEL } from "@/constants";
 import { connection } from "next/server";
 import SearchBox from "@/components/SearchBox";
+import { ModeToggle } from "@/components/ModeToggle";
 
 export default async function Home() {
   return (
     <div>
       <SignOutButton />
+      <ModeToggle />
       <SearchBox>
         <Suspense fallback={<p className="mt-6">Loading...</p>}>
           <MyList />
