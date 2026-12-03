@@ -60,10 +60,7 @@ export async function PATCH(
   }
 
   if (episodes !== undefined) {
-    if (
-      episodes !== null &&
-      (!Number.isInteger(episodes) || episodes < 0)
-    ) {
+    if (episodes !== null && (!Number.isInteger(episodes) || episodes < 0)) {
       return NextResponse.json({ error: "Invalid episodes" }, { status: 400 });
     }
     updates.episodes_watched = episodes;
