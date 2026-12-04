@@ -1,12 +1,14 @@
+import { supabase } from "@/app/lib/supabase";
+import { createClient } from "@/app/lib/supabase-server";
 import { getMedia } from "@/app/lib/tmdb";
 import AddEntryButton from "@/components/AddEntryButton";
 import DeleteEntryButton from "@/components/DeleteEntryButton";
 import PosterGrid from "@/components/PosterGrid";
 import PosterImage from "@/components/PosterImage";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense } from "react";
-
 
 export default function MediaPage({
   params,
@@ -29,9 +31,27 @@ async function MediaContent({
   params: Promise<{ media_type: string; id: string }>;
 }) {
   const { media_type, id } = await params;
-  const show = await getMedia(media_type, id);
+
+  await connection();
+  const supabase = await createClient();
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+
+  const [show, { data: entry }] = await Promise.all([
+    getMedia(media_type, id),
+    supabase
+      .from("list_entries")
+      .select("id")
+      .match({ user_id: user.id, tmdb_id: Number(id), media_type })
+      .maybeSingle(),
+  ]);
 
   if (!show) notFound();
+
+  const inList = !!entry;
 
   const mainCast = show.credits.cast
     .sort((a, b) => a.order - b.order)
@@ -105,29 +125,35 @@ async function MediaContent({
           <p className="mt-2">{show.overview || "No overview available."}</p>
           {media_type === "tv" ? (
             <>
-              <AddEntryButton
-                item={{
-                  tmdb_id: show.id,
-                  media_type: "tv",
-                  title: show.name,
-                  poster_path: show.poster_path,
-                  release_date: show.first_air_date,
-                }}
-              />
-              <DeleteEntryButton id={id} media_type="tv" />
+              {inList ? (
+                <DeleteEntryButton id={id} media_type="tv" />
+              ) : (
+                <AddEntryButton
+                  item={{
+                    tmdb_id: show.id,
+                    media_type: "tv",
+                    title: show.name,
+                    poster_path: show.poster_path,
+                    release_date: show.first_air_date,
+                  }}
+                />
+              )}
             </>
           ) : (
             <>
-              <AddEntryButton
-                item={{
-                  tmdb_id: show.id,
-                  media_type: "movie",
-                  title: show.title,
-                  poster_path: show.poster_path,
-                  release_date: show.release_date,
-                }}
-              />
-              <DeleteEntryButton id={id} media_type="movie" />
+              {inList ? (
+                <DeleteEntryButton id={id} media_type="movie" />
+              ) : (
+                <AddEntryButton
+                  item={{
+                    tmdb_id: show.id,
+                    media_type: "movie",
+                    title: show.title,
+                    poster_path: show.poster_path,
+                    release_date: show.release_date,
+                  }}
+                />
+              )}
             </>
           )}
         </div>
