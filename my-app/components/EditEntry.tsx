@@ -51,7 +51,7 @@ export default function EditEntry({
         {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ status, rating, episodes, notes }),
+          body: JSON.stringify({ status, rating, episodes: eps, notes }),
         },
       );
 
@@ -64,7 +64,7 @@ export default function EditEntry({
       router.push("/");
       router.refresh();
     } catch {
-      setError("Network error. Check you r connection and try again.");
+      setError("Network error. Check your connection and try again.");
     } finally {
       setSaving(false);
     }

@@ -5,8 +5,6 @@ import { Button } from "./ui/button";
 import { Loader2, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 
-type Status = "idle" | "loading" | "removed" | "error";
-
 export default function DeleteEntryButton({
   id,
   media_type,

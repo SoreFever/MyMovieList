@@ -34,23 +34,24 @@ async function EditDetails({
 
   const [{ data: entry }, media] = await Promise.all([
     supabase
-    .from("list_entries")
-    .select(
-      "id, tmdb_id, media_type, title, poster_path, status, rating, episodes_watched, notes, release_date",
-    )
-    .match({ user_id: user.id, tmdb_id: id, media_type: media_type })
-    .maybeSingle(),
+      .from("list_entries")
+      .select(
+        "id, tmdb_id, media_type, title, poster_path, status, rating, episodes_watched, notes, release_date",
+      )
+      .match({ user_id: user.id, tmdb_id: id, media_type: media_type })
+      .maybeSingle(),
     media_type === "tv" ? getMedia("tv", id) : Promise.resolve(null),
-  ])
-    
+  ]);
 
   if (!entry) notFound();
 
   return (
     <div>
       <Link href="/">Back</Link>
-      <EditEntry entry={entry} totalEpisodes={media?.number_of_episodes ?? null} />
+      <EditEntry
+        entry={entry}
+        totalEpisodes={media?.number_of_episodes ?? null}
+      />
     </div>
-  
-);
+  );
 }
